@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>G4-COB · Agentic AI Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --navy:#0D1B3E;--teal:#0D9488;--teal2:#14B8A6;--tealLt:#CCFBF1;
+  --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.15);
+  --surface:rgba(255,255,255,0.04);--surface2:rgba(255,255,255,0.07);
+  --text:#E8EDF5;--textMut:#94A3B8;--textDim:#475569;
+  --amber:#F59E0B;--amberLt:rgba(245,158,11,0.12);
+  --red:#EF4444;--redLt:rgba(239,68,68,0.12);
+  --green:#10B981;--indigo:#818CF8;
+  --radius:10px;--radius-lg:14px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--navy);color:var(--text);height:100vh;display:flex;flex-direction:column;overflow:hidden;font-size:14px;}
+
+/* TOPBAR */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:0 22px;height:50px;background:rgba(13,27,62,0.97);border-bottom:1px solid var(--border);flex-shrink:0;z-index:10;}
+.logo{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--teal2);letter-spacing:.04em;}
+.logo span{color:var(--textMut);font-weight:700;font-size:13px;}
+.topbar-r{display:flex;align-items:center;gap:16px;}
+.live-badge{display:flex;align-items:center;gap:6px;font-family:'DM Mono',monospace;font-size:10px;color:var(--textMut);}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 7px var(--green);animation:pulse 2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.clock{font-family:'DM Mono',monospace;font-size:10px;color:var(--textDim);}
+
+/* MAIN 3-COL GRID */
+.app{display:grid;grid-template-columns:230px 1fr 270px;flex:1;overflow:hidden;}
+
+/* LEFT PANEL */
+.lpanel{border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto;background:rgba(13,27,62,0.55);}
+.lpanel::-webkit-scrollbar{width:3px;}.lpanel::-webkit-scrollbar-thumb{background:var(--border2);}
+.psec{padding:13px;border-bottom:1px solid var(--border);}
+.sec-hd{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--textDim);margin-bottom:9px;}
+.sc-btn{display:block;width:100%;text-align:left;padding:8px 10px;margin-bottom:4px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);color:var(--textMut);font-size:11px;cursor:pointer;transition:all .14s;font-family:'DM Sans',sans-serif;}
+.sc-btn:hover{background:var(--surface2);color:var(--text);border-color:var(--border2);}
+.sc-btn.active{background:rgba(13,148,136,0.13);border-color:var(--teal);color:var(--teal2);}
+.sc-btn small{display:block;color:var(--textDim);font-size:9px;margin-top:2px;}
+.sc-btn.active small{color:rgba(20,184,166,.65);}
+.field{margin-bottom:8px;}
+.field label{display:block;font-size:10px;color:var(--textMut);margin-bottom:3px;font-family:'DM Mono',monospace;}
+.field input,.field select{width:100%;padding:6px 8px;background:var(--surface);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:11px;font-family:'DM Sans',sans-serif;}
+.field input:focus,.field select:focus{outline:none;border-color:var(--teal);}
+.field select option{background:#1a2a4a;}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.plbl{font-size:10px;font-weight:500;color:var(--teal2);margin:10px 0 6px;padding-bottom:3px;border-bottom:1px solid rgba(13,148,136,.2);font-family:'DM Mono',monospace;letter-spacing:.06em;}
+.plbl.b{color:var(--indigo);border-color:rgba(129,140,248,.2);}
+
+/* CENTER */
+.center{display:flex;flex-direction:column;overflow:hidden;}
+.c-hdr{padding:11px 16px 9px;border-bottom:1px solid var(--border);background:rgba(13,27,62,.4);flex-shrink:0;}
+.c-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;}
+.c-sub{font-size:10px;color:var(--textMut);margin-top:2px;font-family:'DM Mono',monospace;}
+
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--border);flex-shrink:0;}
+.met{padding:9px 11px;border-right:1px solid var(--border);}
+.met:last-child{border-right:none;}
+.mv{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;line-height:1;}
+.mv.teal{color:var(--teal2);}.mv.ind{color:var(--indigo);}.mv.amb{color:var(--amber);}
+.ml{font-size:9px;color:var(--textMut);margin-top:3px;font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:.05em;}
+
+.bar-wrap{padding:8px 16px;border-bottom:1px solid var(--border);background:var(--surface);flex-shrink:0;}
+.bar-track{height:5px;background:rgba(255,255,255,.05);border-radius:3px;overflow:hidden;display:flex;}
+.bar-a{background:var(--teal2);transition:width .4s ease;}
+.bar-b{background:var(--indigo);transition:width .4s ease;}
+.bar-o{background:var(--amber);transition:width .4s ease;}
+.bar-leg{display:flex;gap:12px;margin-top:5px;}
+.bar-leg span{font-size:9px;color:var(--textMut);display:flex;align-items:center;gap:4px;font-family:'DM Mono',monospace;}
+.ldot{width:6px;height:6px;border-radius:2px;}
+
+.tools{display:flex;gap:4px;padding:7px 16px;border-bottom:1px solid var(--border);flex-wrap:wrap;flex-shrink:0;}
+.tpill{font-family:'DM Mono',monospace;font-size:9px;padding:2px 8px;border-radius:20px;border:1px solid var(--border2);color:var(--textDim);background:transparent;transition:all .25s;}
+.tpill.on{border-color:var(--teal);color:var(--teal2);background:rgba(13,148,136,.12);}
+
+.alloc-detail{padding:8px 16px;border-bottom:1px solid var(--border);background:var(--surface);flex-shrink:0;}
+.ar{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid var(--border);font-size:10px;font-family:'DM Mono',monospace;}
+.ar:last-child{border-bottom:none;}
+.al{color:var(--textMut);}.av2{color:var(--text);font-weight:500;}
+.av2.teal{color:var(--teal2);}.av2.ind{color:var(--indigo);}.av2.amb{color:var(--amber);}.av2.grn{color:var(--green);}
+
+.actions{padding:10px 16px;border-bottom:1px solid var(--border);flex-shrink:0;}
+.act-note{font-size:10px;color:var(--textMut);margin-bottom:8px;padding:6px 9px;background:rgba(129,140,248,.08);border:1px solid rgba(129,140,248,.18);border-radius:var(--radius);line-height:1.5;font-family:'DM Mono',monospace;}
+.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:5px;}
+.qb{padding:7px 9px;border:1px solid var(--border2);background:var(--surface);color:var(--textMut);font-size:10px;border-radius:var(--radius);cursor:pointer;text-align:left;transition:all .14s;font-family:'DM Sans',sans-serif;line-height:1.4;}
+.qb:hover{border-color:var(--teal);color:var(--teal2);background:rgba(13,148,136,.09);}
+.qb strong{display:block;font-size:11px;font-weight:500;margin-bottom:1px;}
+
+.result-panel{flex:1;overflow-y:auto;padding:12px 16px;min-height:0;}
+.result-panel::-webkit-scrollbar{width:3px;}.result-panel::-webkit-scrollbar-thumb{background:var(--border2);}
+.result-empty{color:var(--textDim);font-size:11px;font-family:'DM Mono',monospace;}
+.result-block{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:12px 14px;animation:fadeIn .3s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.rb-lbl{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal2);margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.rb-lbl::after{content:'';flex:1;height:1px;background:rgba(13,148,136,.2);}
+.rtext{font-size:12px;line-height:1.7;color:var(--text);}
+.rtext p{margin-bottom:6px;}.rtext p:last-child{margin-bottom:0;}
+.rtext strong{color:var(--teal2);font-weight:500;}
+.rtext table{width:100%;border-collapse:collapse;margin:8px 0;font-size:11px;font-family:'DM Mono',monospace;}
+.rtext th{text-align:left;padding:4px 7px;color:var(--textMut);border-bottom:1px solid var(--border2);font-weight:400;}
+.rtext td{padding:4px 7px;border-bottom:1px solid var(--border);}
+.rtext td:last-child,.rtext th:last-child{text-align:right;}
+.dec-ok{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);border-radius:var(--radius);padding:8px 12px;margin-top:8px;font-size:11px;color:var(--green);font-family:'DM Mono',monospace;font-weight:500;}
+.dec-esc{background:var(--amberLt);border:1px solid rgba(245,158,11,.3);border-radius:var(--radius);padding:8px 12px;margin-top:8px;font-size:11px;color:var(--amber);font-family:'DM Mono',monospace;font-weight:500;}
+
+/* AGENT CHAT — bottom of center */
+.agent-panel{border-top:2px solid var(--teal);background:rgba(10,16,40,0.97);flex-shrink:0;display:flex;flex-direction:column;max-height:260px;}
+.agent-header{display:flex;align-items:center;gap:8px;padding:7px 16px;border-bottom:1px solid var(--border);}
+.agent-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);animation:pulse 2s ease-in-out infinite;}
+.agent-title{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--teal2);}
+.agent-model{font-family:'DM Mono',monospace;font-size:9px;color:var(--textDim);margin-left:2px;}
+.agent-clear-btn{margin-left:auto;font-size:9px;color:var(--textDim);background:transparent;border:1px solid var(--border);border-radius:4px;padding:2px 8px;cursor:pointer;font-family:'DM Mono',monospace;}
+.agent-clear-btn:hover{color:var(--textMut);border-color:var(--border2);}
+
+.chat-msgs{overflow-y:auto;padding:8px 16px;display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;}
+.chat-msgs::-webkit-scrollbar{width:3px;}.chat-msgs::-webkit-scrollbar-thumb{background:var(--border2);}
+.cm{display:flex;gap:7px;align-items:flex-start;}
+.cm.user{flex-direction:row-reverse;}
+.cav{width:22px;height:22px;border-radius:50%;font-size:9px;font-weight:500;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'DM Mono',monospace;}
+.cav.ai{background:rgba(13,148,136,.2);color:var(--teal2);border:1px solid rgba(13,148,136,.3);}
+.cav.us{background:var(--surface2);color:var(--textMut);border:1px solid var(--border2);}
+.cbbl{max-width:85%;font-size:11px;line-height:1.65;padding:7px 10px;border-radius:var(--radius-lg);border:1px solid var(--border);background:var(--surface2);color:var(--text);}
+.cm.user .cbbl{background:rgba(13,148,136,.09);border-color:rgba(13,148,136,.22);color:var(--tealLt);}
+.cbbl p{margin-bottom:4px;}.cbbl p:last-child{margin-bottom:0;}
+.cbbl strong{color:var(--teal2);font-weight:500;}
+.cthink{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--textMut);font-family:'DM Mono',monospace;}
+.dots span{display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--textDim);margin:0 1px;animation:blink 1.2s infinite;}
+.dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.15}40%{opacity:1}}
+
+.agent-input-row{display:flex;gap:7px;padding:8px 16px 10px;flex-shrink:0;}
+.agent-input-row input{flex:1;padding:7px 11px;background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);color:var(--text);font-size:12px;font-family:'DM Sans',sans-serif;transition:border-color .14s;}
+.agent-input-row input:focus{outline:none;border-color:var(--teal);}
+.agent-send{padding:7px 16px;background:var(--teal);border:none;border-radius:var(--radius);color:white;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;font-family:'DM Sans',sans-serif;transition:background .14s;}
+.agent-send:hover{background:var(--teal2);}
+.agent-send:disabled{opacity:.4;cursor:not-allowed;}
+
+/* RIGHT PANEL */
+.rpanel{border-left:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;background:rgba(13,27,62,.5);}
+.rsec{padding:12px;border-bottom:1px solid var(--border);}
+.rsec.grow{flex:1;overflow-y:auto;}
+.rsec.grow::-webkit-scrollbar{width:3px;}.rsec.grow::-webkit-scrollbar-thumb{background:var(--border2);}
+.irow{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--border);font-size:10px;font-family:'DM Mono',monospace;}
+.irow:last-child{border-bottom:none;}
+.il{color:var(--textMut);}.iv{color:var(--text);font-weight:500;}
+.iv.teal{color:var(--teal2);}.iv.grn{color:var(--green);}.iv.amb{color:var(--amber);}
+
+.audit-item{display:flex;gap:8px;margin-bottom:9px;position:relative;}
+.audit-item::before{content:'';position:absolute;left:9px;top:21px;width:1px;height:calc(100% + 2px);background:var(--border);}
+.audit-item:last-child::before{display:none;}
+.astep{width:19px;height:19px;border-radius:50%;font-size:9px;font-weight:500;display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative;z-index:1;font-family:'DM Mono',monospace;}
+.as-T{background:rgba(13,148,136,.2);color:var(--teal2);border:1px solid rgba(13,148,136,.3);}
+.as-ok{background:rgba(16,185,129,.2);color:var(--green);border:1px solid rgba(16,185,129,.3);}
+.as-w{background:var(--amberLt);color:var(--amber);border:1px solid rgba(245,158,11,.3);}
+.as-e{background:var(--redLt);color:var(--red);border:1px solid rgba(239,68,68,.3);}
+.atxt{font-size:10px;color:var(--textMut);line-height:1.5;font-family:'DM Mono',monospace;padding-top:2px;}
+.atxt strong{color:var(--text);font-weight:500;}
+.dec-banner{border-radius:var(--radius);padding:8px 11px;margin-top:7px;font-size:10px;line-height:1.5;font-family:'DM Mono',monospace;}
+.dec-banner.ok{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);color:var(--green);}
+.dec-banner.esc{background:var(--amberLt);border:1px solid rgba(245,158,11,.3);color:var(--amber);}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">G4-COB <span>/ CLHIA Coordination of Benefits · Agentic AI</span></div>
+  <div class="topbar-r">
+    <div class="live-badge"><div class="live-dot"></div>LIVE · Groq llama-3.1-70b</div>
+    <div class="clock" id="clock">--:--:-- UTC</div>
+  </div>
+</div>
+
+<div class="app">
+
+  <!-- LEFT -->
+  <div class="lpanel">
+    <div class="psec">
+      <div class="sec-hd">Scenarios</div>
+      <button class="sc-btn active" onclick="loadSc('dental',this)">Dental Crown — Sarah<small>$900 · both 80% · dual plans</small></button>
+      <button class="sc-btn" onclick="loadSc('drugs',this)">Prescription — Liam<small>$350 · Plan A 90% · specialty</small></button>
+      <button class="sc-btn" onclick="loadSc('physio',this)">Physiotherapy — Sarah<small>$480 · Plan A maxed at $500</small></button>
+      <button class="sc-btn" onclick="loadSc('hospital',this)">Hospital Stay — Liam<small>$1,400 · Plan A 100%</small></button>
+      <button class="sc-btn" onclick="loadSc('vision',this)">Vision / Glasses<small>$420 · Plan A capped at $300</small></button>
+      <button class="sc-btn" onclick="loadSc('nondup',this)">Non-duplication Conflict<small>$750 · Plan B has clause</small></button>
+      <button class="sc-btn" onclick="loadSc('highvalue',this)">High-value Claim<small>$2,200 · escalation trigger</small></button>
+      <button class="sc-btn" onclick="loadSc('zerooop',this)">Zero OOP — Full Cover<small>$600 · both plans 100%</small></button>
+    </div>
+    <div class="psec" style="flex:1;overflow-y:auto;">
+      <div class="sec-hd">Claim inputs</div>
+      <div class="field"><label>Eligible ($)</label><input type="number" id="eligible" value="900" oninput="recalc()"></div>
+      <div class="field"><label>Benefit type</label>
+        <select id="btype" onchange="recalc()">
+          <option value="dental">Dental</option>
+          <option value="extended health">Extended health</option>
+          <option value="vision">Vision</option>
+          <option value="paramedical">Paramedical</option>
+        </select>
+      </div>
+      <div class="plbl">Plan A</div>
+      <div class="f2">
+        <div class="field"><label>Rate %</label><input type="number" id="rA" value="80" oninput="recalc()"></div>
+        <div class="field"><label>Ded $</label><input type="number" id="dA" value="25" oninput="recalc()"></div>
+      </div>
+      <div class="field"><label>Max remaining $</label><input type="number" id="mA" value="1500" oninput="recalc()"></div>
+      <div class="field"><label>Non-duplication</label>
+        <select id="ndA" onchange="recalc()"><option value="no">No</option><option value="yes">Yes</option></select>
+      </div>
+      <div class="plbl b">Plan B</div>
+      <div class="f2">
+        <div class="field"><label>Rate %</label><input type="number" id="rB" value="80" oninput="recalc()"></div>
+        <div class="field"><label>Ded $</label><input type="number" id="dB" value="0" oninput="recalc()"></div>
+      </div>
+      <div class="field"><label>Max remaining $</label><input type="number" id="mB" value="1200" oninput="recalc()"></div>
+      <div class="field"><label>Non-duplication</label>
+        <select id="ndB" onchange="recalc()"><option value="no">No</option><option value="yes">Yes</option></select>
+      </div>
+    </div>
+  </div>
+
+  <!-- CENTER -->
+  <div class="center">
+    <div class="c-hdr">
+      <div class="c-title">G4-COB Adjudication Agent</div>
+      <div class="c-sub">Proportional allocation · no primary/secondary · CLHIA G4</div>
+    </div>
+
+    <div class="metrics">
+      <div class="met"><div class="mv" id="mE">$900.00</div><div class="ml">Eligible</div></div>
+      <div class="met"><div class="mv teal" id="mA">—</div><div class="ml">Plan A pays</div></div>
+      <div class="met"><div class="mv ind" id="mB">—</div><div class="ml">Plan B pays</div></div>
+      <div class="met"><div class="mv amb" id="mO">—</div><div class="ml">Out-of-pocket</div></div>
+    </div>
+
+    <div class="bar-wrap">
+      <div class="bar-track">
+        <div class="bar-a" id="bA" style="width:0%"></div>
+        <div class="bar-b" id="bB" style="width:0%"></div>
+        <div class="bar-o" id="bO" style="width:100%"></div>
+      </div>
+      <div class="bar-leg">
+        <span><div class="ldot" style="background:var(--teal2)"></div>Plan A</span>
+        <span><div class="ldot" style="background:var(--indigo)"></div>Plan B</span>
+        <span><div class="ldot" style="background:var(--amber)"></div>Out-of-pocket</span>
+      </div>
+    </div>
+
+    <div class="tools">
+      <div class="tpill" id="tc">calculate_allocation</div>
+      <div class="tpill" id="tr">lookup_benefit_rules</div>
+      <div class="tpill" id="tn">check_non_duplication</div>
+      <div class="tpill" id="te">generate_eob</div>
+      <div class="tpill" id="tf">flag_for_adjudicator</div>
+    </div>
+
+    <div class="alloc-detail">
+      <div class="sec-hd" style="margin-bottom:5px;">G4 proportional breakdown</div>
+      <div class="ar"><span class="al">Plan A standalone</span><span class="av2 teal" id="saA">—</span></div>
+      <div class="ar"><span class="al">Plan B standalone</span><span class="av2 ind" id="saB">—</span></div>
+      <div class="ar"><span class="al">Plan A weight</span><span class="av2" id="wA">—</span></div>
+      <div class="ar"><span class="al">Plan B weight</span><span class="av2" id="wB">—</span></div>
+      <div class="ar"><span class="al">G4 ceiling</span><span class="av2" id="capEl">—</span></div>
+      <div class="ar"><span class="al">Auto-adjudication</span><span class="av2 grn" id="autoEl">—</span></div>
+    </div>
+
+    <div class="actions">
+      <div class="act-note">Action buttons run instant local logic. Ask the AI agent below for natural language reasoning.</div>
+      <div class="qgrid">
+        <button class="qb" onclick="runAction('adjudicate')"><strong>Adjudicate claim</strong>Full G4 COB analysis</button>
+        <button class="qb" onclick="runAction('nondup')"><strong>Non-dup impact</strong>Before vs after clause</button>
+        <button class="qb" onclick="runAction('eob')"><strong>Generate EOB</strong>Plain-language document</button>
+        <button class="qb" onclick="runAction('flags')"><strong>Flag anomalies</strong>Escalation check</button>
+        <button class="qb" onclick="runAction('noloss')"><strong>No-loss / no-gain</strong>G4 principle explained</button>
+        <button class="qb" onclick="runAction('birthday')"><strong>Birthday rule</strong>Dependent priority</button>
+      </div>
+    </div>
+
+    <div class="result-panel" id="resultPanel">
+      <div class="result-empty">Select a scenario and click an action, or ask the AI agent below.</div>
+    </div>
+
+    <!-- AI AGENT -->
+    <div class="agent-panel">
+      <div class="agent-header">
+        <div class="agent-dot"></div>
+        <span class="agent-title">G4-COB AI Agent</span>
+        <span class="agent-model">· llama-3.3-70b-versatile · Groq</span>
+        <button class="agent-clear-btn" onclick="clearChat()">Clear chat</button>
+      </div>
+      <div class="chat-msgs" id="chatMsgs"></div>
+      <div class="agent-input-row">
+        <input type="text" id="agentInput" placeholder="Ask the agent anything — e.g. 'why does Plan B pay less?' or 'generate an EOB in French'..." onkeydown="if(event.key==='Enter')agentSend()">
+        <button class="agent-send" id="sendBtn" onclick="agentSend()">Ask agent</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="rpanel">
+    <div class="rsec">
+      <div class="sec-hd">Claim intelligence</div>
+      <div class="irow"><span class="il">Benefit type</span><span class="iv teal" id="iBt">Dental</span></div>
+      <div class="irow"><span class="il">Plan A weight</span><span class="iv teal" id="iWA">—</span></div>
+      <div class="irow"><span class="il">Plan B weight</span><span class="iv" style="color:var(--indigo)" id="iWB">—</span></div>
+      <div class="irow"><span class="il">G4 ceiling hit</span><span class="iv" id="iCap">—</span></div>
+      <div class="irow"><span class="il">Non-dup (A)</span><span class="iv" id="iNdA">No</span></div>
+      <div class="irow"><span class="il">Non-dup (B)</span><span class="iv" id="iNdB">No</span></div>
+      <div class="irow"><span class="il">Auto-adjudicate</span><span class="iv grn" id="iAuto">—</span></div>
+    </div>
+    <div class="rsec grow">
+      <div class="sec-hd">Reasoning audit trail</div>
+      <div id="auditTrail"><div style="font-size:10px;color:var(--textDim);font-family:'DM Mono',monospace;">No steps yet.</div></div>
+      <div id="decBanner"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const GROQ_KEY=prompt('Enter your Groq API key:');
+const SCS={
+  dental:   {e:900,  bt:'dental',          rA:80, dA:25,mA:1500,ndA:'no', rB:80, dB:0, mB:1200,ndB:'no'},
+  drugs:    {e:350,  bt:'extended health', rA:90, dA:0, mA:2000,ndA:'no', rB:80, dB:0, mB:1800,ndB:'no'},
+  physio:   {e:480,  bt:'paramedical',     rA:80, dA:0, mA:500, ndA:'no', rB:70, dB:25,mB:600, ndB:'no'},
+  hospital: {e:1400, bt:'extended health', rA:100,dA:0, mA:5000,ndA:'no', rB:80, dB:0, mB:2000,ndB:'no'},
+  vision:   {e:420,  bt:'vision',          rA:80, dA:0, mA:300, ndA:'no', rB:80, dB:0, mB:400, ndB:'no'},
+  nondup:   {e:750,  bt:'dental',          rA:80, dA:25,mA:1000,ndA:'no', rB:80, dB:0, mB:800, ndB:'yes'},
+  highvalue:{e:2200, bt:'extended health', rA:80, dA:50,mA:3000,ndA:'no', rB:75, dB:50,mB:2500,ndB:'no'},
+  zerooop:  {e:600,  bt:'extended health', rA:100,dA:0, mA:2000,ndA:'no', rB:100,dB:0, mB:1500,ndB:'no'},
+};
+let auditLog=[], chatHistory=[];
+
+function fm(n){return '$'+Math.max(0,n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+function pc(v,t){return t>0?Math.min(100,v/t*100).toFixed(1):'0';}
+function ctx(){return{
+  e:parseFloat(document.getElementById('eligible').value)||0,
+  bt:document.getElementById('btype').value,
+  rA:parseFloat(document.getElementById('rA').value)/100||0,dA:parseFloat(document.getElementById('dA').value)||0,mA:parseFloat(document.getElementById('mA').value)||0,ndA:document.getElementById('ndA').value==='yes',
+  rB:parseFloat(document.getElementById('rB').value)/100||0,dB:parseFloat(document.getElementById('dB').value)||0,mB:parseFloat(document.getElementById('mB').value)||0,ndB:document.getElementById('ndB').value==='yes'
+};}
+function calc(c){
+  const saA=Math.min(Math.max(0,(c.e-c.dA)*c.rA),c.mA);
+  const saB=Math.min(Math.max(0,(c.e-c.dB)*c.rB),c.mB);
+  const cm=saA+saB;let aA,aB;
+  if(cm<=0){aA=0;aB=0;}else if(cm<=c.e){aA=saA;aB=saB;}
+  else{const r=c.e/cm;aA=Math.min(saA*r,c.mA);aB=Math.min(saB*r,c.mB);}
+  const oop=Math.max(0,c.e-aA-aB);
+  return{saA,saB,cm,aA,aB,oop,wA:cm>0?(saA/cm*100).toFixed(1):'0',wB:cm>0?(saB/cm*100).toFixed(1):'0',cap:cm>c.e,ratio:cm>0?c.e/cm:1};
+}
+function recalc(){
+  const c=ctx(),r=calc(c);
+  document.getElementById('mE').textContent=fm(c.e);
+  document.getElementById('mA').textContent=fm(r.aA);
+  document.getElementById('mB').textContent=fm(r.aB);
+  document.getElementById('mO').textContent=fm(r.oop);
+  document.getElementById('bA').style.width=pc(r.aA,c.e)+'%';
+  document.getElementById('bB').style.width=pc(r.aB,c.e)+'%';
+  document.getElementById('bO').style.width=pc(r.oop,c.e)+'%';
+  document.getElementById('saA').textContent=fm(r.saA);
+  document.getElementById('saB').textContent=fm(r.saB);
+  document.getElementById('wA').textContent=r.wA+'%';
+  document.getElementById('wB').textContent=r.wB+'%';
+  const ce=document.getElementById('capEl');ce.textContent=r.cap?'Yes — scaled':'No';ce.className='av2 '+(r.cap?'amb':'grn');
+  const ao=c.e<=1500&&!c.ndA&&!c.ndB&&c.mA>200&&c.mB>200;
+  const ae=document.getElementById('autoEl');ae.textContent=ao?'Eligible':'Escalate';ae.className='av2 '+(ao?'grn':'amb');
+  document.getElementById('iBt').textContent=c.bt;
+  document.getElementById('iWA').textContent=r.wA+'%';
+  document.getElementById('iWB').textContent=r.wB+'%';
+  const ic=document.getElementById('iCap');ic.textContent=r.cap?'Yes':'No';ic.className='iv '+(r.cap?'amb':'grn');
+  document.getElementById('iNdA').textContent=c.ndA?'Yes':'No';document.getElementById('iNdA').className='iv '+(c.ndA?'amb':'');
+  document.getElementById('iNdB').textContent=c.ndB?'Yes':'No';document.getElementById('iNdB').className='iv '+(c.ndB?'amb':'');
+  document.getElementById('iAuto').textContent=ao?'Eligible':'Escalate';document.getElementById('iAuto').className='iv '+(ao?'grn':'amb');
+}
+function loadSc(k,btn){
+  document.querySelectorAll('.sc-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');
+  const s=SCS[k];
+  document.getElementById('eligible').value=s.e;document.getElementById('btype').value=s.bt;
+  document.getElementById('rA').value=s.rA;document.getElementById('dA').value=s.dA;document.getElementById('mA').value=s.mA;document.getElementById('ndA').value=s.ndA;
+  document.getElementById('rB').value=s.rB;document.getElementById('dB').value=s.dB;document.getElementById('mB').value=s.mB;document.getElementById('ndB').value=s.ndB;
+  recalc();
+}
+function flash(ids){ids.forEach(id=>{const el=document.getElementById(id);if(!el)return;el.classList.add('on');setTimeout(()=>el.classList.remove('on'),2200);});}
+function addAudit(type,label,desc){
+  auditLog.push({type,label,desc});
+  document.getElementById('auditTrail').innerHTML=auditLog.map(s=>{
+    const cls=s.type==='T'?'as-T':s.type==='ok'?'as-ok':s.type==='w'?'as-w':'as-e';
+    const ico=s.type==='T'?'T':s.type==='ok'?'✓':s.type==='w'?'!':'E';
+    return `<div class="audit-item"><div class="astep ${cls}">${ico}</div><div class="atxt"><strong>${s.label}</strong><br>${s.desc}</div></div>`;
+  }).join('');
+}
+function setDec(ok,c,r){
+  const el=document.getElementById('decBanner');
+  el.innerHTML=ok?`<div class="dec-banner ok">AUTO-APPROVED · A:${fm(r.aA)} · B:${fm(r.aB)} · OOP:${fm(r.oop)}</div>`
+                 :`<div class="dec-banner esc">ESCALATED — human review required</div>`;
+}
+function renderResult(label,html,dec){
+  const p=document.getElementById('resultPanel');p.innerHTML='';
+  const b=document.createElement('div');b.className='result-block';
+  b.innerHTML=`<div class="rb-lbl">${label}</div><div class="rtext">${html}</div>`;
+  if(dec==='ok')b.innerHTML+=`<div class="dec-ok">AUTO-APPROVED — meets all G4 COB criteria</div>`;
+  else if(dec==='esc')b.innerHTML+=`<div class="dec-esc">ESCALATED — forwarded for human adjudicator review</div>`;
+  p.appendChild(b);
+}
+function runAction(type){
+  const c=ctx(),r=calc(c);auditLog=[];document.getElementById('decBanner').innerHTML='';
+  const ao=c.e<=1500&&!c.ndA&&!c.ndB&&c.mA>200&&c.mB>200;
+  setTimeout(()=>{
+    if(type==='adjudicate'){
+      flash(['tc','tr']);
+      addAudit('T','calculate_allocation',`G4 math run. Ceiling:${r.cap?'applied':'not needed'}.`);
+      addAudit('T','lookup_benefit_rules','CLHIA G4 confirmed.');
+      ao?addAudit('ok','adjudication decision','Straightforward. Auto-approved.'):addAudit('e','flag_for_adjudicator','Threshold exceeded.');
+      setDec(ao,c,r);
+      const rows=`<tr><th>Plan</th><th>Standalone</th><th>Weight</th><th>Allocated</th></tr><tr><td>Plan A</td><td>${fm(r.saA)}</td><td>${r.wA}%</td><td><strong>${fm(r.aA)}</strong></td></tr><tr><td>Plan B</td><td>${fm(r.saB)}</td><td>${r.wB}%</td><td><strong>${fm(r.aB)}</strong></td></tr>`;
+      renderResult('Adjudication — G4 COB Proportional Allocation',
+        `<p><strong>Step 1 — Standalone benefits</strong></p><p>Plan A: (${fm(c.e)} − $${c.dA}) × ${(c.rA*100).toFixed(0)}% = <strong>${fm(r.saA)}</strong>, capped at $${c.mA}.</p><p>Plan B: (${fm(c.e)} − $${c.dB}) × ${(c.rB*100).toFixed(0)}% = <strong>${fm(r.saB)}</strong>, capped at $${c.mB}.</p><p><strong>Step 2 — G4 ceiling</strong></p><p>Combined: ${fm(r.cm)}. Eligible: ${fm(c.e)}. ${r.cap?`Ceiling applies — ratio = ${r.ratio.toFixed(4)}.`:'No ceiling needed.'}</p><p><strong>Step 3 — Allocation</strong></p><table>${rows}</table><p>OOP: <strong>${fm(r.oop)}</strong>. No-loss satisfied: ${fm(r.aA+r.aB)} ≥ ${fm(Math.max(r.saA,r.saB))} ✓</p>`,
+        ao?'ok':'esc');
+    } else if(type==='nondup'){
+      flash(['tn','tc']);addAudit('T','check_non_duplication','Clause impact assessed.');addAudit('T','calculate_allocation','Before/after computed.');
+      const diff=r.saB>r.aA?fm(r.saB-r.aA):'$0.00';const newOop=r.saB>r.aA?fm(Math.max(0,c.e-r.aA-(r.saB-r.aA))):fm(Math.max(0,c.e-r.aA));
+      renderResult('Non-duplication clause — impact analysis',
+        `<p><strong>Without clause (current):</strong> A pays ${fm(r.aA)} · B pays ${fm(r.aB)} · OOP: ${fm(r.oop)}</p><p><strong>With non-dup on Plan B:</strong> A pays ${fm(r.aA)} as normal. B only pays excess over A's amount. B standalone (${fm(r.saB)}) ${r.saB>r.aA?`> A paid (${fm(r.aA)}) → B pays excess: <strong>${diff}</strong>. New OOP: <strong>${newOop}</strong>.`:`≤ A paid (${fm(r.aA)}) → B pays <strong>$0.00</strong>. New OOP: <strong>${newOop}</strong>.`}</p><p>The non-duplication clause ${r.saB>r.aA?'reduces':'eliminates'} Plan B's payment${r.saB<=r.aA?', significantly increasing claimant cost':''}.`);
+    } else if(type==='eob'){
+      flash(['te']);addAudit('ok','generate_eob','EOB document produced.');
+      renderResult('Explanation of Benefits (EOB)',
+        `<p><strong>Benefit type:</strong> ${c.bt} &nbsp;|&nbsp; <strong>Eligible:</strong> ${fm(c.e)} &nbsp;|&nbsp; <strong>Date:</strong> ${new Date().toLocaleDateString('en-CA')}</p><p><strong>How your coverage works:</strong> You have two group benefit plans. Under CLHIA G4 rules, neither plan is primary — they contribute proportionally based on what each would pay independently.</p><p><strong>Plan A pays ${fm(r.aA)}</strong> — Would cover ${fm(r.saA)} alone (${(c.rA*100).toFixed(0)}% after $${c.dA} deductible). Its share of combined benefit: ${r.wA}%.</p><p><strong>Plan B pays ${fm(r.aB)}</strong> — Would cover ${fm(r.saB)} alone. Its share: ${r.wB}%.</p><p><strong>Your out-of-pocket: ${fm(r.oop)}</strong>. Submit this claim to both plans simultaneously.${r.oop>0?' You will be responsible for '+fm(r.oop)+'.':' You owe nothing.'}</p>`);
+    } else if(type==='flags'){
+      flash(['tf']);
+      const flags=[];
+      if(c.e>1500)flags.push({s:'e',l:'High-value claim',d:`${fm(c.e)} exceeds $1,500 threshold.`});
+      if(c.mA<200)flags.push({s:'w',l:'Plan A max low',d:`Only $${c.mA} remaining.`});
+      if(c.mB<200)flags.push({s:'w',l:'Plan B max low',d:`Only $${c.mB} remaining.`});
+      if(c.ndA&&c.ndB)flags.push({s:'w',l:'Both plans: non-dup clause',d:'Plan B may pay $0.'});
+      else if(c.ndA||c.ndB)flags.push({s:'w',l:'Non-duplication clause',d:`Plan ${c.ndA?'A':'B'} has clause — verify impact.`});
+      if(r.oop>c.e*0.3)flags.push({s:'w',l:'High OOP ratio',d:`Claimant bears ${pc(r.oop,c.e)}%.`});
+      flags.forEach(f=>addAudit(f.s,f.l,f.d));
+      setDec(flags.every(f=>f.s!=='e'),c,r);
+      renderResult('Anomaly & flag check',flags.length===0?'<p>No anomalies. All auto-adjudication criteria met.</p>':flags.map(f=>`<p><strong>${f.l}:</strong> ${f.d}</p>`).join(''),flags.some(f=>f.s==='e')?'esc':(flags.length===0?'ok':null));
+    } else if(type==='noloss'){
+      flash(['tr','tc']);addAudit('T','lookup_benefit_rules','No-loss / no-gain principle retrieved.');addAudit('ok','no-loss check',`Combined ${fm(r.aA+r.aB)} ≥ best standalone ${fm(Math.max(r.saA,r.saB))} ✓`);
+      renderResult('No-loss / no-gain — G4 principle',
+        `<p><strong>No gain:</strong> Combined payments cannot exceed 100% of eligible. Here: ${fm(r.aA)}+${fm(r.aB)}=${fm(r.aA+r.aB)} ≤ ${fm(c.e)} ✓</p><p><strong>No loss:</strong> Claimant receives at least as much as the better standalone plan. Best standalone: ${fm(Math.max(r.saA,r.saB))}. Combined: ${fm(r.aA+r.aB)} — ${r.aA+r.aB>=Math.max(r.saA,r.saB)?'satisfied ✓':'not satisfied — Plan B must top up'}.</p><p>G4 ceiling = min(${fm(c.e)}, ${fm(r.cm)}) = <strong>${fm(Math.min(c.e,r.cm))}</strong>. Each plan contributes its proportional share of that ceiling.</p>`);
+    } else if(type==='birthday'){
+      flash(['tr']);addAudit('T','lookup_benefit_rules','Birthday rule — CLHIA G4 dependent priority.');
+      renderResult('Birthday rule — dependent priority',
+        `<p><strong>Rule:</strong> The parent whose birthday falls earlier in the calendar year (month and day only, birth year irrelevant) has the primary plan for a dependent child.</p><p><strong>Same birthday:</strong> The plan in force longer is primary.</p><p><strong>Separated/divorced:</strong> Court order governs. Without one — custodial parent's plan is primary, then custodial parent's spouse's plan, then non-custodial parent's plan.</p><p><strong>Why it replaced the old rule:</strong> The previous convention made the father's plan automatically primary. G4 replaced this with the birthday rule to remove gender bias.</p><p>Once priority is set, the secondary plan applies G4 proportional allocation as computed in this tool.</p>`);
+    }
+  },350);
+}
+
+/* AGENT */
+function sysPrompt(){
+  const c=ctx(),r=calc(c);const ao=c.e<=1500&&!c.ndA&&!c.ndB&&c.mA>200&&c.mB>200;
+  return `You are G4-COB, an expert Canadian group benefits adjudication AI applying CLHIA G4 Coordination of Benefits — proportional allocation, no primary/secondary designation.
+
+LIVE CLAIM CONTEXT:
+- Benefit type: ${c.bt}
+- Eligible expense: ${fm(c.e)}
+- Plan A: ${(c.rA*100).toFixed(0)}% rate, $${c.dA} deductible, $${c.mA} max remaining, non-duplication: ${c.ndA?'YES':'no'}
+- Plan B: ${(c.rB*100).toFixed(0)}% rate, $${c.dB} deductible, $${c.mB} max remaining, non-duplication: ${c.ndB?'YES':'no'}
+
+G4 PROPORTIONAL RESULT:
+- Plan A standalone: ${fm(r.saA)} (${r.wA}% weight) → pays: ${fm(r.aA)}
+- Plan B standalone: ${fm(r.saB)} (${r.wB}% weight) → pays: ${fm(r.aB)}
+- G4 ceiling applied: ${r.cap?'YES, ratio='+r.ratio.toFixed(4):'No'}
+- Out-of-pocket: ${fm(r.oop)}
+- Auto-adjudication: ${ao?'ELIGIBLE':'NO — escalate'}
+
+Answer any question about this claim. Be precise with dollar amounts. Keep responses to 2-3 paragraphs unless generating a full document. You know all CLHIA G4 rules: birthday rule, non-duplication clauses, no-loss/no-gain, priority order, provincial variations, disability non-duplication.`;
+}
+function addChatMsg(role,html){
+  const msgs=document.getElementById('chatMsgs');
+  const d=document.createElement('div');d.className='cm '+(role==='user'?'user':'');
+  d.innerHTML=`<div class="cav ${role==='user'?'us':'ai'}">${role==='user'?'You':'AI'}</div><div class="cbbl">${html}</div>`;
+  msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;
+}
+function showThink(){
+  const msgs=document.getElementById('chatMsgs');
+  const d=document.createElement('div');d.className='cm';d.id='cthink';
+  d.innerHTML=`<div class="cav ai">AI</div><div class="cbbl"><div class="cthink">Reasoning<div class="dots"><span></span><span></span><span></span></div></div></div>`;
+  msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;
+}
+function rmThink(){const el=document.getElementById('cthink');if(el)el.remove();}
+async function agentSend(){
+  const inp=document.getElementById('agentInput');
+  const btn=document.getElementById('sendBtn');
+  const text=inp.value.trim();
+  if(!text||btn.disabled)return;
+  inp.value='';btn.disabled=true;
+  addChatMsg('user',text);
+  chatHistory.push({role:'user',content:text});
+  showThink();
+  try{
+    const res=await fetch('https://api.groq.com/openai/v1/chat/completions',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+GROQ_KEY},
+      body:JSON.stringify({model:'llama-3.3-70b-versatile',messages:[{role:'system',content:sysPrompt()},...chatHistory],max_tokens:700,temperature:0.3})
+    });
+    const data=await res.json();
+    const reply=data.choices?.[0]?.message?.content||data.error?.message||'No response.';
+    rmThink();
+    const html=reply.trim().split(/\n\n+/).map(p=>`<p>${p.replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')}</p>`).join('');
+    addChatMsg('agent',html);
+    chatHistory.push({role:'assistant',content:reply});
+    flash(['tc','tr']);
+    addAudit('ok','AI agent','Groq llama-3.1-70b response received.');
+  }catch(e){
+    rmThink();
+    addChatMsg('agent',`<p style="color:var(--red)">Error: ${e.message}. Check your Groq API key and internet connection.</p>`);
+  }
+  btn.disabled=false;
+}
+function clearChat(){chatHistory=[];document.getElementById('chatMsgs').innerHTML='';}
+
+/* CLOCK */
+function updateClock(){
+  const n=new Date();
+  document.getElementById('clock').textContent=String(n.getUTCHours()).padStart(2,'0')+':'+String(n.getUTCMinutes()).padStart(2,'0')+':'+String(n.getUTCSeconds()).padStart(2,'0')+' UTC';
+}
+setInterval(updateClock,1000);updateClock();
+recalc();
+
+/* Welcome message */
+setTimeout(()=>{addChatMsg('agent','<p>Hello. I\'m your G4-COB adjudication agent, running on Groq. I have this claim\'s full context loaded in real time.</p><p>Ask me anything — "why does Plan B pay less?", "what if we change the deductible?", "generate a French EOB", or any CLHIA G4 question.</p>');},400);
+</script>
+</body>
+</html>
